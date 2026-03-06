@@ -143,5 +143,3 @@ cd dist && zip -r ../task-automator.zip . && cd ..
 ## Licença
 
 MIT
-
----
