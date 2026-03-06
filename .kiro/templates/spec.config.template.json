@@ -1,0 +1,30 @@
+{
+  "specId": "",
+  "specName": "",
+  "specType": "feature",
+  "workflowType": "requirements-first",
+  "projectType": null,
+  "projectCategory": null,
+  "toolchain": {
+    "packageManager": "npm",
+    "installCommand": "npm install",
+    "testCommand": "npm test",
+    "buildCommand": "npm run build",
+    "lintCommand": "npm run lint",
+    "startCommand": "npm run dev",
+    "testPattern": "**/*.test.ts"
+  },
+  "techOverlay": null,
+  "status": "not-started",
+  "progress": {
+    "total": 0,
+    "completed": 0,
+    "inProgress": 0
+  },
+  "dependencies": [],
+  "startedAt": null,
+  "lastUpdated": null,
+  "completedAt": null,
+  "branch": "",
+  "notes": ""
+}

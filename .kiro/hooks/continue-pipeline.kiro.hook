@@ -1,0 +1,11 @@
+{
+  "name": "Continue Pipeline",
+  "version": "1.0.0",
+  "when": {
+    "type": "agentStop"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Read Config_Kiro to determine the projectType and which pipeline stages have been completed. Resume the pipeline from the next incomplete stage."
+  }
+}

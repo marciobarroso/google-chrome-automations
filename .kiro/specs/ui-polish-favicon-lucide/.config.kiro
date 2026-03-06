@@ -1,0 +1,30 @@
+{
+  "specId": "fdff7987-afc6-444d-8e48-0eab93e6f703",
+  "specName": "ui-polish-favicon-lucide",
+  "specType": "feature",
+  "workflowType": "requirements-first",
+  "projectType": null,
+  "projectCategory": "frontend",
+  "toolchain": {
+    "packageManager": "npm",
+    "installCommand": "npm install",
+    "testCommand": "npm test",
+    "buildCommand": "npm run build",
+    "lintCommand": "npm run lint",
+    "startCommand": null,
+    "testPattern": "**/*.test.ts"
+  },
+  "techOverlay": null,
+  "status": "complete",
+  "progress": {
+    "total": 16,
+    "completed": 16,
+    "inProgress": 0
+  },
+  "dependencies": ["chrome-task-automation"],
+  "startedAt": "2026-03-06T00:00:00.000Z",
+  "lastUpdated": "2026-03-06T19:10:00.000Z",
+  "completedAt": "2026-03-06T19:10:00.000Z",
+  "branch": "feature/ui-polish-favicon-lucide",
+  "notes": "Replace emoji icons with Lucide SVG icons, add automatic favicon capture for macros"
+}

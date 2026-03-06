@@ -1,0 +1,11 @@
+{
+  "name": "Run Next Spec",
+  "version": "1.0.0",
+  "when": {
+    "type": "userTriggered"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Read .kiro/specs/README.md to get the full spec tracking overview. Check for in-progress specs first (⏸️ Paused or 🔵 In Progress) — resume these before starting any new planned spec. If no in-progress specs exist, find the next eligible planned (📋) spec whose dependencies are all 🟢 Complete. If an eligible spec is found, read its .config.kiro and start the autonomous pipeline from Stage 1 following .kiro/steering/autonomous-dev-workflow.md. If no eligible specs remain, report that all specs are complete."
+  }
+}

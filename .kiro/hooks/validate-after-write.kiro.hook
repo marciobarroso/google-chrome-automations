@@ -1,0 +1,12 @@
+{
+  "name": "Validate After Write",
+  "version": "1.0.0",
+  "when": {
+    "type": "postToolUse",
+    "toolTypes": "write"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "If you just wrote or edited a TypeScript/TSX file, use getDiagnostics to check for type errors in the file you just modified. If there are errors, fix them immediately before moving on. Do not accumulate errors across multiple files."
+  }
+}

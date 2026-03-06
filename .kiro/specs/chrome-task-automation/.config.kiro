@@ -1,0 +1,30 @@
+{
+  "specId": "fdff7987-afc6-444d-8e48-0eab93e6f703",
+  "specName": "chrome-task-automation",
+  "specType": "feature",
+  "workflowType": "requirements-first",
+  "projectType": null,
+  "projectCategory": "frontend",
+  "toolchain": {
+    "packageManager": "npm",
+    "installCommand": "npm install",
+    "testCommand": "npm test",
+    "buildCommand": "npm run build",
+    "lintCommand": "npm run lint",
+    "startCommand": null,
+    "testPattern": "**/*.test.ts"
+  },
+  "techOverlay": null,
+  "status": "complete",
+  "progress": {
+    "total": 17,
+    "completed": 17,
+    "inProgress": 0
+  },
+  "dependencies": [],
+  "startedAt": "2026-03-06T00:00:00.000Z",
+  "lastUpdated": "2026-03-06T19:10:00.000Z",
+  "completedAt": "2026-03-06T19:10:00.000Z",
+  "branch": "feature/chrome-task-automation",
+  "notes": "Chrome extension for task automation via macro recording and playback"
+}
