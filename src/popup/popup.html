@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Automator</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <!-- ===== Control Panel View ===== -->
+  <div id="control-panel-view">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-title">
+        <span class="header-icon" id="header-icon"></span>
+        <h1>Task Automator</h1>
+      </div>
+      <label class="toggle" id="show-all-toggle">
+        <input type="checkbox" id="show-all-checkbox">
+        <span class="toggle-slider"></span>
+        <span class="toggle-label">Show All</span>
+      </label>
+    </header>
+
+    <!-- URL Mismatch Warning (inline banner) -->
+    <div class="mismatch-banner" id="url-mismatch-dialog" hidden>
+      <p class="mismatch-banner-message">The current tab URL does not match this macro's target URL.</p>
+      <p class="mismatch-banner-detail" id="mismatch-detail"></p>
+      <div class="mismatch-banner-actions">
+        <button class="btn btn-secondary btn-sm" id="mismatch-cancel-btn">Dismiss</button>
+        <button class="btn btn-primary btn-sm" id="mismatch-navigate-btn">Navigate &amp; Run</button>
+      </div>
+    </div>
+
+    <!-- Macro List -->
+    <section class="macro-list" id="macro-list">
+      <!-- Macro cards will be injected here dynamically -->
+    </section>
+
+    <!-- Empty State -->
+    <div class="empty-state" id="empty-state" hidden>
+      <p class="empty-state-message">No macros for this site. Create one?</p>
+    </div>
+
+    <!-- Actions Bar -->
+    <div class="actions-bar">
+      <button class="btn btn-primary" id="new-macro-btn"><span id="new-macro-icon"></span> New Macro</button>
+      <button class="btn btn-secondary" id="import-btn"><span id="import-icon"></span> Import</button>
+    </div>
+
+    <!-- Execution Progress -->
+    <div class="progress-area" id="progress-area" hidden>
+      <div class="progress-header">
+        <span class="progress-text" id="progress-text">Running...</span>
+        <button class="btn btn-danger btn-sm" id="stop-btn">Stop</button>
+      </div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="progress-bar-fill"></div>
+      </div>
+      <p class="progress-detail" id="progress-detail"></p>
+    </div>
+
+    <!-- Confirmation Dialog -->
+    <div class="dialog-overlay" id="confirm-dialog" hidden>
+      <div class="dialog">
+        <p class="dialog-message" id="dialog-message">Are you sure you want to delete this macro?</p>
+        <div class="dialog-actions">
+          <button class="btn btn-secondary btn-sm" id="dialog-cancel-btn">Cancel</button>
+          <button class="btn btn-danger btn-sm" id="dialog-confirm-btn">Delete</button>
+        </div>
+      </div>
+    </div>
+
+
+
+    <!-- Hidden file input for import -->
+    <input type="file" id="import-file-input" accept=".json" hidden>
+  </div>
+
+  <!-- ===== Macro Editor View (hidden by default) ===== -->
+  <div id="editor-view" hidden>
+    <!-- Editor Header -->
+    <header class="header">
+      <button class="btn btn-sm btn-secondary" id="editor-back-btn"><span id="back-icon"></span> Back</button>
+      <h1 class="editor-title" id="editor-title">New Macro</h1>
+      <button class="btn btn-sm btn-primary" id="editor-save-btn"><span id="save-icon"></span> Save</button>
+    </header>
+
+    <!-- Macro Metadata -->
+    <section class="editor-section">
+      <label class="editor-label" for="editor-name">Name</label>
+      <input type="text" id="editor-name" class="editor-input" placeholder="My Macro">
+
+      <label class="editor-label" for="editor-url">Target URL</label>
+      <input type="text" id="editor-url" class="editor-input" placeholder="https://example.com">
+
+      <label class="editor-label">Site Icon</label>
+      <div id="favicon-preview-container" style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+        <img id="favicon-preview" class="favicon-preview" src="" alt="Site favicon" hidden>
+        <span id="favicon-fallback" class="lucide-icon"></span>
+      </div>
+    </section>
+
+    <!-- Action Palette -->
+    <section class="editor-section">
+      <label class="editor-label">Add Action</label>
+      <div class="action-palette" id="action-palette">
+        <button class="palette-btn" data-type="MOVE_CURSOR" title="Move Cursor"><span class="palette-icon"></span><span class="palette-label">Move</span></button>
+        <button class="palette-btn" data-type="LEFT_CLICK" title="Left Click"><span class="palette-icon"></span><span class="palette-label">Click</span></button>
+        <button class="palette-btn" data-type="RIGHT_CLICK" title="Right Click"><span class="palette-icon"></span><span class="palette-label">Right</span></button>
+        <button class="palette-btn" data-type="DOUBLE_CLICK" title="Double Click"><span class="palette-icon"></span><span class="palette-label">Dbl</span></button>
+        <button class="palette-btn" data-type="SCROLL_UP" title="Scroll Up"><span class="palette-icon"></span><span class="palette-label">Up</span></button>
+        <button class="palette-btn" data-type="SCROLL_DOWN" title="Scroll Down"><span class="palette-icon"></span><span class="palette-label">Down</span></button>
+        <button class="palette-btn" data-type="WAIT" title="Wait"><span class="palette-icon"></span><span class="palette-label">Wait</span></button>
+        <button class="palette-btn" data-type="TYPE_TEXT" title="Type Text"><span class="palette-icon"></span><span class="palette-label">Type</span></button>
+        <button class="palette-btn" data-type="PRESS_KEY" title="Press Key"><span class="palette-icon"></span><span class="palette-label">Key</span></button>
+      </div>
+    </section>
+
+    <!-- Action Chain List -->
+    <section class="editor-section">
+      <label class="editor-label">Action Chain</label>
+      <div class="action-chain-list" id="action-chain-list">
+        <p class="chain-empty" id="chain-empty">No actions added yet. Click an action above to add it.</p>
+      </div>
+      <div class="editor-errors" id="editor-errors" hidden></div>
+    </section>
+
+    <!-- Loop Configuration -->
+    <section class="editor-section">
+      <label class="editor-label">Loop</label>
+      <div class="loop-config">
+        <label class="radio-label">
+          <input type="radio" name="loop-mode" value="once" checked> Run once
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="loop-mode" value="n_times"> Run N times
+          <input type="number" id="loop-count" class="editor-input editor-input-sm" min="1" max="1000" value="1" disabled>
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="loop-mode" value="indefinite"> Run indefinitely
+        </label>
+      </div>
+      <p class="loop-warning" id="loop-warning" hidden>⚠️ This macro will repeat until manually stopped.</p>
+    </section>
+  </div>
+
+  <script src="popup.js" type="module"></script>
+</body>
+</html>
