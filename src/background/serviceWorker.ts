@@ -169,6 +169,10 @@ function handleMessage(
       // If window already exists, try to focus it
       if (editorWindowId !== null) {
         chrome.windows.update(editorWindowId, { focused: true }).then(() => {
+          if (editorTabId !== null) {
+            return chrome.tabs.update(editorTabId, { url: editorUrl });
+          }
+        }).then(() => {
           sendResponse({ ack: true });
         }).catch(() => {
           // Window was closed between check and focus — create new one

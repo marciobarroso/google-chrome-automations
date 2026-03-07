@@ -107,6 +107,13 @@ function setupDOM(): void {
     <label><input type="radio" name="loop-mode" value="once" checked> Run once</label>
     <label><input type="radio" name="loop-mode" value="n_times"> Run N times</label>
     <label><input type="radio" name="loop-mode" value="indefinite"> Run indefinitely</label>
+    <div id="param-modal-overlay" hidden>
+      <div id="param-modal">
+        <div class="modal-header"><h2 id="param-modal-title">Configure Action</h2></div>
+        <div id="param-modal-body"></div>
+        <div class="modal-footer"><button id="param-modal-close-btn">Done</button></div>
+      </div>
+    </div>
   `;
 }
 

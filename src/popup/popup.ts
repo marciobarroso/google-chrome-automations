@@ -89,6 +89,14 @@ function renderMacroList(): void {
   if (macros.length === 0) {
     macroListEl.setAttribute('hidden', '');
     emptyStateEl.removeAttribute('hidden');
+    const emptyMsg = document.getElementById('empty-state-message');
+    if (emptyMsg) {
+      if (currentDomain && !showAllCheckbox.checked) {
+        emptyMsg.textContent = 'No macros for this site.';
+      } else {
+        emptyMsg.textContent = 'No macros yet. Create one!';
+      }
+    }
   } else {
     macroListEl.removeAttribute('hidden');
     emptyStateEl.setAttribute('hidden', '');

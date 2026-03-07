@@ -72,6 +72,21 @@
     <p class="loop-warning" id="loop-warning" hidden>⚠️ This macro will repeat until manually stopped.</p>
   </section>
 
+  <!-- Action Parameter Modal -->
+  <div class="modal-overlay" id="param-modal-overlay" hidden>
+    <div class="modal" id="param-modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="param-modal-title">Configure Action</h2>
+      </div>
+      <div class="modal-body" id="param-modal-body">
+        <!-- Param editor content injected dynamically -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary btn-sm" id="param-modal-close-btn">Done</button>
+      </div>
+    </div>
+  </div>
+
   <script type="module" src="editor.js"></script>
 </body>
 </html>

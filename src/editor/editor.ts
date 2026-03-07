@@ -29,7 +29,6 @@ const ACTION_LABELS: Record<string, string> = {
 let actions: Action[] = [];
 let editingMacroId: string | null = null;
 let currentFavicon: string = DEFAULT_ICON;
-let expandedActionIndex: number | null = null;
 let dragFromIndex: number | null = null;
 let pendingSelectIndex: number | null = null;
 
@@ -212,9 +211,8 @@ function renderActionChain(): void {
 
   for (let i = 0; i < actions.length; i++) {
     const action = actions[i];
-    const isExpanded = expandedActionIndex === i;
     const item = document.createElement('div');
-    item.className = `chain-item${isExpanded ? ' expanded' : ''}`;
+    item.className = 'chain-item';
     item.draggable = true;
     item.dataset.index = String(i);
 
@@ -226,13 +224,6 @@ function renderActionChain(): void {
       </div>
       <button class="chain-item-remove" data-index="${i}" title="Remove">✕</button>
     `;
-
-    if (isExpanded) {
-      const editorHtml = renderParamEditor(action, i);
-      const editorWrapper = document.createElement('div');
-      editorWrapper.innerHTML = editorHtml;
-      item.appendChild(editorWrapper.firstElementChild!);
-    }
 
     listEl.appendChild(item);
   }
@@ -461,13 +452,34 @@ function setLoopUI(config: LoopConfig): void {
   }
 }
 
+// --- Modal Lifecycle ---
+function openParamModal(index: number): void {
+  const action = actions[index];
+  if (!action) return;
+
+  const overlay = getEl<HTMLElement>('param-modal-overlay');
+  const title = getEl<HTMLElement>('param-modal-title');
+  const body = getEl<HTMLElement>('param-modal-body');
+
+  const ACTION_LABELS_MAP: Record<string, string> = ACTION_LABELS;
+  title.textContent = ACTION_LABELS_MAP[action.type] ?? 'Configure Action';
+  body.innerHTML = renderParamEditor(action, index);
+
+  overlay.removeAttribute('hidden');
+}
+
+function closeParamModal(): void {
+  const overlay = getEl<HTMLElement>('param-modal-overlay');
+  overlay.setAttribute('hidden', '');
+  renderActionChain();
+}
+
 // --- Initialization ---
 async function init(): Promise<void> {
   // Parse macroId from URL search params
   const params = new URLSearchParams(window.location.search);
   const macroId = params.get('macroId');
   editingMacroId = macroId;
-  expandedActionIndex = null;
   hideErrors();
 
   const titleEl = getEl<HTMLElement>('editor-title');
@@ -553,8 +565,8 @@ async function init(): Promise<void> {
     const type = btn.dataset.type as ActionType;
     const newAction = createDefaultAction(type);
     actions = appendAction(actions, newAction);
-    expandedActionIndex = actions.length - 1;
     renderActionChain();
+    openParamModal(actions.length - 1);
   });
 
   // Action chain — click to expand, remove, select point
@@ -568,8 +580,6 @@ async function init(): Promise<void> {
     if (removeBtn && removeBtn.dataset.index !== undefined) {
       const idx = Number(removeBtn.dataset.index);
       actions = removeAction(actions, idx);
-      if (expandedActionIndex === idx) expandedActionIndex = null;
-      else if (expandedActionIndex !== null && expandedActionIndex > idx) expandedActionIndex--;
       renderActionChain();
       return;
     }
@@ -581,12 +591,11 @@ async function init(): Promise<void> {
       return;
     }
 
-    // Click on chain item to expand/collapse
+    // Click on chain item to open param modal
     const item = target.closest<HTMLElement>('.chain-item');
     if (item && item.dataset.index !== undefined && !target.closest('.param-editor')) {
       const idx = Number(item.dataset.index);
-      expandedActionIndex = expandedActionIndex === idx ? null : idx;
-      renderActionChain();
+      openParamModal(idx);
     }
   });
 
@@ -610,6 +619,65 @@ async function init(): Promise<void> {
     // Select/input changes
     if (target.dataset.index && target.dataset.field) {
       updateActionField(Number(target.dataset.index), target.dataset.field, target.value);
+    }
+  });
+
+  // --- Modal Event Listeners ---
+
+  // Modal close button
+  getEl('param-modal-close-btn').addEventListener('click', () => {
+    closeParamModal();
+  });
+
+  // Modal overlay click (close on backdrop click)
+  getEl('param-modal-overlay').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) {
+      closeParamModal();
+    }
+  });
+
+  // Modal body — param input changes
+  const modalBody = getEl('param-modal-body');
+
+  modalBody.addEventListener('input', (e) => {
+    const target = e.target as HTMLInputElement | HTMLSelectElement;
+    if (!target.dataset.index || !target.dataset.field) return;
+    updateActionField(Number(target.dataset.index), target.dataset.field, target.value);
+    // Re-render modal content to reflect changes (e.g., wait mode switch)
+    const action = actions[Number(target.dataset.index)];
+    if (action) {
+      const body = getEl<HTMLElement>('param-modal-body');
+      body.innerHTML = renderParamEditor(action, Number(target.dataset.index));
+    }
+  });
+
+  modalBody.addEventListener('change', (e) => {
+    const target = e.target as HTMLInputElement | HTMLSelectElement;
+    if (target instanceof HTMLInputElement && target.type === 'checkbox' && target.dataset.modifier) {
+      toggleModifier(Number(target.dataset.index), target.dataset.modifier, target.checked);
+      const action = actions[Number(target.dataset.index)];
+      if (action) {
+        const body = getEl<HTMLElement>('param-modal-body');
+        body.innerHTML = renderParamEditor(action, Number(target.dataset.index));
+      }
+      return;
+    }
+    if (target.dataset.index && target.dataset.field) {
+      updateActionField(Number(target.dataset.index), target.dataset.field, target.value);
+      const action = actions[Number(target.dataset.index)];
+      if (action) {
+        const body = getEl<HTMLElement>('param-modal-body');
+        body.innerHTML = renderParamEditor(action, Number(target.dataset.index));
+      }
+    }
+  });
+
+  // Modal body — Select Point button clicks
+  modalBody.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement;
+    const selectBtn = target.closest<HTMLButtonElement>('.btn-select-point');
+    if (selectBtn && selectBtn.dataset.index !== undefined) {
+      selectPoint(Number(selectBtn.dataset.index));
     }
   });
 
@@ -641,7 +709,6 @@ async function init(): Promise<void> {
     const toIndex = Number(item.dataset.index);
     if (dragFromIndex !== toIndex) {
       actions = reorderAction(actions, dragFromIndex, toIndex);
-      expandedActionIndex = null;
       renderActionChain();
     }
     dragFromIndex = null;
