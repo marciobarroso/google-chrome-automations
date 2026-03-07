@@ -22,11 +22,16 @@ const entries: Record<string, { input: string; outDir: string; fileName: string 
     outDir: 'dist/content',
     fileName: 'index.js',
   },
+  editor: {
+    input: path.resolve(__dirname, 'src/editor/editor.ts'),
+    outDir: 'dist/editor',
+    fileName: 'editor.js',
+  },
 };
 
 const current = entries[entry];
 if (!current) {
-  throw new Error(`Unknown BUILD_ENTRY: ${entry}. Use popup, background, or content.`);
+  throw new Error(`Unknown BUILD_ENTRY: ${entry}. Use popup, background, content, or editor.`);
 }
 
 export default defineConfig({

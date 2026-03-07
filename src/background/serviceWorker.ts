@@ -11,6 +11,10 @@ import { matches } from '../utils/domainMatcher.js';
 /** Track the active tab ID for forwarding messages to the content script. */
 let activeTabId: number | null = null;
 
+/** Track the floating editor window and its tab for message routing. */
+let editorWindowId: number | null = null;
+let editorTabId: number | null = null;
+
 /**
  * Get the active tab in the current window.
  */
@@ -105,6 +109,22 @@ async function navigateAndExecute(macroId: string): Promise<void> {
 }
 
 /**
+ * Create a floating editor window and track its ID.
+ */
+async function createEditorWindow(url: string): Promise<void> {
+  const win = await chrome.windows.create({
+    url,
+    type: 'popup',
+    width: 420,
+    height: 620,
+  });
+  if (win.id !== undefined) {
+    editorWindowId = win.id;
+    editorTabId = win.tabs?.[0]?.id ?? null;
+  }
+}
+
+/**
  * Main message handler for messages from popup and content scripts.
  */
 function handleMessage(
@@ -138,6 +158,32 @@ function handleMessage(
       return undefined;
     }
 
+    case 'OPEN_EDITOR': {
+      const macroId = message.macroId;
+
+      // Build editor URL
+      const editorUrl = macroId !== null
+        ? chrome.runtime.getURL(`editor/editor.html?macroId=${encodeURIComponent(macroId)}`)
+        : chrome.runtime.getURL('editor/editor.html');
+
+      // If window already exists, try to focus it
+      if (editorWindowId !== null) {
+        chrome.windows.update(editorWindowId, { focused: true }).then(() => {
+          sendResponse({ ack: true });
+        }).catch(() => {
+          // Window was closed between check and focus — create new one
+          editorWindowId = null;
+          editorTabId = null;
+          createEditorWindow(editorUrl).then(() => sendResponse({ ack: true }));
+        });
+        return true;
+      }
+
+      // Create new window
+      createEditorWindow(editorUrl).then(() => sendResponse({ ack: true }));
+      return true;
+    }
+
     case 'ACTIVATE_SELECTOR': {
       getActiveTab().then(async (tab) => {
         const tabId = tab.id!;
@@ -151,10 +197,31 @@ function handleMessage(
 
     // Forward content script messages to popup
     case 'ACTION_PROGRESS':
-    case 'EXECUTION_COMPLETE':
-    case 'SELECTOR_RESULT': {
+    case 'EXECUTION_COMPLETE': {
       chrome.runtime.sendMessage(message).catch(() => {
         // Popup may be closed; ignore errors
+      });
+      sendResponse({ ack: true });
+      return undefined;
+    }
+
+    case 'SELECTOR_RESULT': {
+      // Route to floating editor tab if open
+      if (editorTabId !== null) {
+        chrome.tabs.sendMessage(editorTabId, message).catch(() => {
+          // Editor may have been closed
+        });
+      }
+      // Discard silently if no editor tab (Req 6.4)
+      sendResponse({ ack: true });
+      return undefined;
+    }
+
+    case 'MACRO_SAVED': {
+      // Broadcast SYNC_CHANGED to popup
+      const syncMsg: Message = { type: 'SYNC_CHANGED' };
+      chrome.runtime.sendMessage(syncMsg).catch(() => {
+        // Popup may be closed
       });
       sendResponse({ ack: true });
       return undefined;
@@ -174,4 +241,12 @@ onSyncChanged(() => {
   chrome.runtime.sendMessage(syncMessage).catch(() => {
     // Popup may be closed; ignore errors
   });
+});
+
+// Reset editor tracking state when the floating editor window is closed (Req 6.1)
+chrome.windows.onRemoved.addListener((windowId) => {
+  if (windowId === editorWindowId) {
+    editorWindowId = null;
+    editorTabId = null;
+  }
 });
