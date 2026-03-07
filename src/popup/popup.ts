@@ -3,7 +3,6 @@ import type { Message } from '../models/messages';
 import * as macroManager from '../services/macroManager';
 import * as storageService from '../services/storageService';
 import { extractDomain } from '../utils/domainMatcher';
-import { openEditor, initEditorEvents } from './macroEditor';
 import { icon } from './lucideIcons';
 import { isFaviconUrl } from './faviconService';
 
@@ -195,7 +194,7 @@ async function handleExecute(macroId: string): Promise<void> {
 }
 
 async function handleEdit(macroId: string): Promise<void> {
-  openEditor(macroId, () => loadMacros());
+  chrome.runtime.sendMessage({ type: 'OPEN_EDITOR', macroId } as Message);
 }
 
 async function handleExport(macroId: string): Promise<void> {
@@ -319,7 +318,7 @@ showAllCheckbox.addEventListener('change', () => {
 
 // --- New Macro Button ---
 newMacroBtn.addEventListener('click', () => {
-  openEditor(null, () => loadMacros());
+  chrome.runtime.sendMessage({ type: 'OPEN_EDITOR', macroId: null } as Message);
 });
 
 // --- Import Button ---
@@ -383,7 +382,6 @@ chrome.runtime.onMessage.addListener((message: Message) => {
 
 // --- Initialization ---
 async function init(): Promise<void> {
-  initEditorEvents();
 
   // Inject Lucide icons into static HTML elements
   const headerIcon = document.getElementById('header-icon');

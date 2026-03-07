@@ -9,7 +9,7 @@
 | 🔵 In Progress | 0 |
 | ⏸️ Paused | 0 |
 | 🔴 Blocked | 0 |
-| 🟢 Complete | 2 |
+| 🟢 Complete | 3 |
 
 ## Active Specs
 
@@ -31,3 +31,4 @@
 |------|------|-----------|-----------|
 | chrome-task-automation | feature | 2026-03-06 | [requirements](chrome-task-automation/requirements.md), [design](chrome-task-automation/design.md), [tasks](chrome-task-automation/tasks.md) |
 | ui-polish-favicon-lucide | feature | 2026-03-06 | [requirements](ui-polish-favicon-lucide/requirements.md), [design](ui-polish-favicon-lucide/design.md), [tasks](ui-polish-favicon-lucide/tasks.md) |
+| floating-editor-window | feature | 2026-03-06 | [requirements](floating-editor-window/requirements.md), [design](floating-editor-window/design.md), [tasks](floating-editor-window/tasks.md) |

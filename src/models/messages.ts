@@ -12,4 +12,6 @@ export type Message =
   | { type: 'NAVIGATE_AND_EXECUTE'; macroId: string }
   | { type: 'ACTIVATE_SELECTOR' }
   | { type: 'SELECTOR_RESULT'; coordinates: { x: number; y: number } | null }
-  | { type: 'SYNC_CHANGED' };
+  | { type: 'SYNC_CHANGED' }
+  | { type: 'OPEN_EDITOR'; macroId: string | null }
+  | { type: 'MACRO_SAVED'; macroId: string };

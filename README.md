@@ -15,6 +15,7 @@ Uma extensão Chrome para criar, gerenciar e executar macros de automação em p
 - Ícones SVG via Lucide (inline, sem dependência externa)
 - Favicons automáticos dos sites via Google Favicon API
 - Compatibilidade retroativa com ícones legados
+- Editor flutuante de macros em janela separada (floating window)
 
 ## Tecnologias
 
@@ -75,6 +76,7 @@ src/
 │   ├── popup.ts            # Painel de controle principal
 │   ├── popup.html          # HTML do popup
 │   └── popup.css           # Estilos do popup
+├── editor/           # Editor de macros em janela flutuante
 ├── services/         # Serviços (storage, validação, gerenciamento)
 └── utils/            # Utilitários (serialização, domain matching, action chain)
 ```
@@ -82,7 +84,7 @@ src/
 ## Testes
 
 ```bash
-# Executar todos os testes (212 testes em 18 arquivos)
+# Executar todos os testes (234 testes em 27 arquivos)
 npm test
 
 # Executar testes em modo watch
@@ -91,7 +93,7 @@ npm run test:watch
 
 Os testes incluem:
 - Testes unitários para cada módulo
-- Testes property-based com fast-check (5 propriedades de corretude)
+- Testes property-based com fast-check (6 propriedades de corretude)
 
 ## Publicar na Chrome Web Store
 

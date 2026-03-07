@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Macro Editor</title>
+  <link rel="stylesheet" href="editor.css">
+</head>
+<body>
+  <!-- Editor Header -->
+  <header class="header">
+    <button class="btn btn-sm btn-secondary" id="editor-back-btn"><span id="back-icon"></span> Back</button>
+    <h1 class="editor-title" id="editor-title">New Macro</h1>
+    <button class="btn btn-sm btn-primary" id="editor-save-btn"><span id="save-icon"></span> Save</button>
+  </header>
+
+  <!-- Macro Metadata -->
+  <section class="editor-section">
+    <label class="editor-label" for="editor-name">Name</label>
+    <input type="text" id="editor-name" class="editor-input" placeholder="My Macro">
+
+    <label class="editor-label" for="editor-url">Target URL</label>
+    <input type="text" id="editor-url" class="editor-input" placeholder="https://example.com">
+
+    <label class="editor-label">Site Icon</label>
+    <div id="favicon-preview-container" style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+      <img id="favicon-preview" class="favicon-preview" src="" alt="Site favicon" hidden>
+      <span id="favicon-fallback" class="lucide-icon"></span>
+    </div>
+  </section>
+
+  <!-- Action Palette -->
+  <section class="editor-section">
+    <label class="editor-label">Add Action</label>
+    <div class="action-palette" id="action-palette">
+      <button class="palette-btn" data-type="MOVE_CURSOR" title="Move Cursor"><span class="palette-icon"></span><span class="palette-label">Move</span></button>
+      <button class="palette-btn" data-type="LEFT_CLICK" title="Left Click"><span class="palette-icon"></span><span class="palette-label">Click</span></button>
+      <button class="palette-btn" data-type="RIGHT_CLICK" title="Right Click"><span class="palette-icon"></span><span class="palette-label">Right</span></button>
+      <button class="palette-btn" data-type="DOUBLE_CLICK" title="Double Click"><span class="palette-icon"></span><span class="palette-label">Dbl</span></button>
+      <button class="palette-btn" data-type="SCROLL_UP" title="Scroll Up"><span class="palette-icon"></span><span class="palette-label">Up</span></button>
+      <button class="palette-btn" data-type="SCROLL_DOWN" title="Scroll Down"><span class="palette-icon"></span><span class="palette-label">Down</span></button>
+      <button class="palette-btn" data-type="WAIT" title="Wait"><span class="palette-icon"></span><span class="palette-label">Wait</span></button>
+      <button class="palette-btn" data-type="TYPE_TEXT" title="Type Text"><span class="palette-icon"></span><span class="palette-label">Type</span></button>
+      <button class="palette-btn" data-type="PRESS_KEY" title="Press Key"><span class="palette-icon"></span><span class="palette-label">Key</span></button>
+    </div>
+  </section>
+
+  <!-- Action Chain List -->
+  <section class="editor-section">
+    <label class="editor-label">Action Chain</label>
+    <div class="action-chain-list" id="action-chain-list">
+      <p class="chain-empty" id="chain-empty">No actions added yet. Click an action above to add it.</p>
+    </div>
+    <div class="editor-errors" id="editor-errors" hidden></div>
+  </section>
+
+  <!-- Loop Configuration -->
+  <section class="editor-section">
+    <label class="editor-label">Loop</label>
+    <div class="loop-config">
+      <label class="radio-label">
+        <input type="radio" name="loop-mode" value="once" checked> Run once
+      </label>
+      <label class="radio-label">
+        <input type="radio" name="loop-mode" value="n_times"> Run N times
+        <input type="number" id="loop-count" class="editor-input editor-input-sm" min="1" max="1000" value="1" disabled>
+      </label>
+      <label class="radio-label">
+        <input type="radio" name="loop-mode" value="indefinite"> Run indefinitely
+      </label>
+    </div>
+    <p class="loop-warning" id="loop-warning" hidden>⚠️ This macro will repeat until manually stopped.</p>
+  </section>
+
+  <script type="module" src="editor.ts"></script>
+</body>
+</html>

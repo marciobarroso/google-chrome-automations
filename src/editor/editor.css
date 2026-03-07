@@ -1,0 +1,454 @@
+/* ===== Custom Properties ===== */
+:root {
+  --color-bg: #ffffff;
+  --color-surface: #f5f6f8;
+  --color-border: #e0e3e8;
+  --color-text: #1a1d23;
+  --color-text-secondary: #5f6672;
+  --color-primary: #4f6ef7;
+  --color-primary-hover: #3b5ae0;
+  --color-danger: #e5484d;
+  --color-danger-hover: #cd2b31;
+  --color-success: #30a46c;
+  --color-overlay: rgba(0, 0, 0, 0.4);
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-dialog: 0 8px 24px rgba(0, 0, 0, 0.15);
+  --transition: 150ms ease;
+}
+
+/* ===== Reset & Base ===== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  width: 420px;
+  min-height: 100vh;
+  overflow-y: auto;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+/* ===== Header ===== */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.editor-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ===== Buttons ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition);
+  font-family: inherit;
+}
+
+.btn-sm {
+  padding: 5px 10px;
+  font-size: 12px;
+  border-radius: var(--radius-sm);
+}
+
+.btn-primary {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--color-primary-hover);
+}
+
+.btn-secondary {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+
+.btn-secondary:hover {
+  background: var(--color-border);
+}
+
+.btn-danger {
+  background: var(--color-danger);
+  color: #fff;
+}
+
+.btn-danger:hover {
+  background: var(--color-danger-hover);
+}
+
+/* ===== Editor Sections ===== */
+.editor-section {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.editor-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+.editor-input {
+  width: 100%;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-family: inherit;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  margin-bottom: 8px;
+  outline: none;
+  transition: border-color var(--transition);
+}
+
+.editor-input:focus {
+  border-color: var(--color-primary);
+}
+
+.editor-input-sm {
+  width: 70px;
+  margin-left: 8px;
+  margin-bottom: 0;
+  display: inline-block;
+}
+
+.editor-input.input-error {
+  border-color: var(--color-danger);
+}
+
+/* ===== Favicon Preview ===== */
+.favicon-preview {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+/* ===== Lucide Icons ===== */
+.lucide-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-secondary);
+  transition: color var(--transition);
+  flex-shrink: 0;
+}
+
+.lucide-icon svg {
+  display: block;
+}
+
+.lucide-icon:hover {
+  color: var(--color-text);
+}
+
+/* ===== Action Palette ===== */
+.action-palette {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.palette-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 4px;
+  font-size: 11px;
+  font-family: inherit;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition: all var(--transition);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.palette-btn:hover {
+  border-color: var(--color-primary);
+  background: #eef1fd;
+}
+
+/* ===== Action Chain List ===== */
+.action-chain-list {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.chain-empty {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  text-align: center;
+  padding: 12px 0;
+}
+
+.chain-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  margin-bottom: 4px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: grab;
+  font-size: 12px;
+  transition: border-color var(--transition);
+}
+
+.chain-item:active {
+  cursor: grabbing;
+}
+
+.chain-item.drag-over {
+  border-color: var(--color-primary);
+  border-style: dashed;
+}
+
+.chain-item.expanded {
+  border-color: var(--color-primary);
+}
+
+.chain-item-icon {
+  flex-shrink: 0;
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+}
+
+.chain-item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.chain-item-type {
+  font-weight: 600;
+  font-size: 11px;
+}
+
+.chain-item-summary {
+  font-size: 10px;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chain-item-remove {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  padding: 2px;
+  border-radius: 2px;
+  transition: color var(--transition);
+}
+
+.chain-item-remove:hover {
+  color: var(--color-danger);
+}
+
+/* ===== Inline Parameter Editor ===== */
+.param-editor {
+  padding: 8px;
+  margin-top: 6px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.param-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.param-row:last-child {
+  margin-bottom: 0;
+}
+
+.param-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  min-width: 50px;
+}
+
+.param-input {
+  flex: 1;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-family: inherit;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  outline: none;
+}
+
+.param-input:focus {
+  border-color: var(--color-primary);
+}
+
+.param-input.input-error {
+  border-color: var(--color-danger);
+}
+
+.param-select {
+  flex: 1;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-family: inherit;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  outline: none;
+}
+
+.param-error {
+  font-size: 10px;
+  color: var(--color-danger);
+  margin-top: 2px;
+}
+
+.btn-select-point {
+  padding: 3px 8px;
+  font-size: 11px;
+  font-family: inherit;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-primary);
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.btn-select-point:hover {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+/* ===== Modifier Group ===== */
+.modifier-group {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.modifier-label {
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+}
+
+/* ===== Loop Config ===== */
+.loop-config {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.radio-label {
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.radio-label input[type="radio"] {
+  margin: 0;
+}
+
+.loop-warning {
+  font-size: 11px;
+  color: var(--color-danger);
+  margin-top: 6px;
+}
+
+/* ===== Editor Errors ===== */
+.editor-errors {
+  padding: 6px 8px;
+  margin-top: 6px;
+  background: #fef2f2;
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  color: var(--color-danger);
+}
+
+/* ===== Notification Toast ===== */
+.toast {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border-radius: var(--radius-md);
+  font-size: 12px;
+  font-weight: 500;
+  color: #fff;
+  z-index: 200;
+  animation: toast-in 200ms ease;
+}
+
+.toast-success {
+  background: var(--color-success);
+}
+
+.toast-error {
+  background: var(--color-danger);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
