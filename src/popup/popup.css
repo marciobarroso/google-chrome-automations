@@ -774,3 +774,9 @@ body {
 #control-panel-view {
   display: block;
 }
+
+/* Prevent SVG icons from intercepting button clicks */
+.macro-card-actions button svg,
+.macro-card-actions button svg * {
+  pointer-events: none;
+}

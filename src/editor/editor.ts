@@ -12,6 +12,8 @@ import { appendAction, removeAction, reorderAction } from '../utils/actionChain'
 import { icon, ACTION_TYPE_ICONS } from '../popup/lucideIcons';
 import { isFaviconUrl, getFaviconForUrl, getActiveFavicon, DEFAULT_ICON } from '../popup/faviconService';
 
+console.log('[editor] Script loaded');
+
 // --- Constants ---
 const ACTION_LABELS: Record<string, string> = {
   MOVE_CURSOR: 'Move Cursor',
@@ -196,18 +198,19 @@ function escapeAttr(text: string): string {
 
 // --- Render Action Chain ---
 function renderActionChain(): void {
+  console.log('[editor] renderActionChain, actions:', actions.length);
   const listEl = getEl<HTMLElement>('action-chain-list');
-  const emptyEl = getEl<HTMLElement>('chain-empty');
+
+  listEl.innerHTML = '';
 
   if (actions.length === 0) {
-    listEl.innerHTML = '';
+    const emptyEl = document.createElement('p');
+    emptyEl.className = 'chain-empty';
+    emptyEl.id = 'chain-empty';
+    emptyEl.textContent = 'No actions added yet. Click an action above to add it.';
     listEl.appendChild(emptyEl);
-    emptyEl.removeAttribute('hidden');
     return;
   }
-
-  emptyEl.setAttribute('hidden', '');
-  listEl.innerHTML = '';
 
   for (let i = 0; i < actions.length; i++) {
     const action = actions[i];
@@ -454,6 +457,7 @@ function setLoopUI(config: LoopConfig): void {
 
 // --- Modal Lifecycle ---
 function openParamModal(index: number): void {
+  console.log('[editor] openParamModal, index:', index, 'action:', actions[index]?.type);
   const action = actions[index];
   if (!action) return;
 
@@ -466,9 +470,18 @@ function openParamModal(index: number): void {
   body.innerHTML = renderParamEditor(action, index);
 
   overlay.removeAttribute('hidden');
+
+  // Select all text in number inputs on focus so zeros are easily replaced
+  const numberInputs = body.querySelectorAll<HTMLInputElement>('input[type="number"]');
+  for (const input of numberInputs) {
+    input.addEventListener('focus', () => {
+      input.select();
+    });
+  }
 }
 
 function closeParamModal(): void {
+  console.log('[editor] closeParamModal');
   const overlay = getEl<HTMLElement>('param-modal-overlay');
   overlay.setAttribute('hidden', '');
   renderActionChain();
@@ -476,9 +489,12 @@ function closeParamModal(): void {
 
 // --- Initialization ---
 async function init(): Promise<void> {
+  console.log('[editor] init() called, location:', window.location.href);
+  try {
   // Parse macroId from URL search params
   const params = new URLSearchParams(window.location.search);
   const macroId = params.get('macroId');
+  console.log('[editor] macroId:', macroId);
   editingMacroId = macroId;
   hideErrors();
 
@@ -536,6 +552,7 @@ async function init(): Promise<void> {
 
   // Save button → save macro, notify service worker, close window
   getEl('editor-save-btn').addEventListener('click', async () => {
+    console.log('[editor] Save clicked');
     const ok = await saveMacro();
     if (ok) {
       chrome.runtime.sendMessage({ type: 'MACRO_SAVED', macroId: editingMacroId! } as Message);
@@ -565,6 +582,7 @@ async function init(): Promise<void> {
     const type = btn.dataset.type as ActionType;
     const newAction = createDefaultAction(type);
     actions = appendAction(actions, newAction);
+    console.log('[editor] Adding action:', type, 'total actions:', actions.length);
     renderActionChain();
     openParamModal(actions.length - 1);
   });
@@ -648,6 +666,11 @@ async function init(): Promise<void> {
     if (action) {
       const body = getEl<HTMLElement>('param-modal-body');
       body.innerHTML = renderParamEditor(action, Number(target.dataset.index));
+      // Re-attach select-on-focus for number inputs
+      const reRenderedInputs = body.querySelectorAll<HTMLInputElement>('input[type="number"]');
+      for (const inp of reRenderedInputs) {
+        inp.addEventListener('focus', () => { inp.select(); });
+      }
     }
   });
 
@@ -659,6 +682,11 @@ async function init(): Promise<void> {
       if (action) {
         const body = getEl<HTMLElement>('param-modal-body');
         body.innerHTML = renderParamEditor(action, Number(target.dataset.index));
+        // Re-attach select-on-focus for number inputs
+        const reRenderedInputs = body.querySelectorAll<HTMLInputElement>('input[type="number"]');
+        for (const inp of reRenderedInputs) {
+          inp.addEventListener('focus', () => { inp.select(); });
+        }
       }
       return;
     }
@@ -668,6 +696,11 @@ async function init(): Promise<void> {
       if (action) {
         const body = getEl<HTMLElement>('param-modal-body');
         body.innerHTML = renderParamEditor(action, Number(target.dataset.index));
+        // Re-attach select-on-focus for number inputs
+        const reRenderedInputs = body.querySelectorAll<HTMLInputElement>('input[type="number"]');
+        for (const inp of reRenderedInputs) {
+          inp.addEventListener('focus', () => { inp.select(); });
+        }
       }
     }
   });
@@ -742,6 +775,9 @@ async function init(): Promise<void> {
       pendingSelectIndex = null;
     }
   });
+  } catch (err) {
+    console.error('[editor] init() error:', err);
+  }
 }
 
 // --- Start ---

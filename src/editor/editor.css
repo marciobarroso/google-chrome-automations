@@ -329,6 +329,20 @@ body {
   border-color: var(--color-primary);
 }
 
+.modal-body .param-input {
+  min-width: 60px;
+  max-width: 100%;
+}
+
+.modal-body .param-input[type="number"] {
+  width: 70px;
+  flex: 0 0 auto;
+}
+
+.modal-body .param-label {
+  min-width: 35px;
+}
+
 .param-input.input-error {
   border-color: var(--color-danger);
 }
@@ -352,8 +366,8 @@ body {
 }
 
 .btn-select-point {
-  padding: 3px 8px;
-  font-size: 11px;
+  padding: 2px 6px;
+  font-size: 10px;
   font-family: inherit;
   border: 1px solid var(--color-primary);
   border-radius: var(--radius-sm);
@@ -472,7 +486,8 @@ body {
   background: var(--color-bg, #ffffff);
   border-radius: 12px;
   padding: 0;
-  width: 340px;
+  width: 300px;
+  max-width: 90%;
   max-height: 80vh;
   overflow-y: auto;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
@@ -499,4 +514,14 @@ body {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
+}
+
+/* Prevent SVG icons from intercepting button clicks */
+.palette-btn svg,
+.palette-btn svg *,
+.chain-item-remove svg,
+.chain-item-remove svg *,
+.btn svg,
+.btn svg * {
+  pointer-events: none;
 }

@@ -6,6 +6,8 @@ import { extractDomain } from '../utils/domainMatcher';
 import { icon } from './lucideIcons';
 import { isFaviconUrl } from './faviconService';
 
+console.log('[popup] Script loaded');
+
 // --- DOM Element References ---
 const macroListEl = document.getElementById('macro-list') as HTMLElement;
 const emptyStateEl = document.getElementById('empty-state') as HTMLElement;
@@ -83,6 +85,7 @@ function escapeHtml(text: string): string {
 }
 
 function renderMacroList(): void {
+  console.log('[popup] renderMacroList, count:', showAllCheckbox.checked ? allMacros.length : filteredMacros.length);
   const macros = showAllCheckbox.checked ? allMacros : filteredMacros;
   macroListEl.innerHTML = '';
 
@@ -189,6 +192,12 @@ function updateProgress(progress: ExecutionProgress): void {
 
 // --- Macro Card Actions ---
 async function handleExecute(macroId: string): Promise<void> {
+  console.log('[popup] handleExecute:', macroId);
+  const macro = allMacros.find(m => m.id === macroId);
+  const macroName = macro?.name ?? 'this macro';
+  const confirmed = await showConfirmDialog(`Execute automation "${macroName}"?`);
+  if (!confirmed) return;
+
   executingMacroId = macroId;
   showProgress();
   progressText.textContent = 'Starting...';
@@ -202,10 +211,12 @@ async function handleExecute(macroId: string): Promise<void> {
 }
 
 async function handleEdit(macroId: string): Promise<void> {
+  console.log('[popup] handleEdit:', macroId);
   chrome.runtime.sendMessage({ type: 'OPEN_EDITOR', macroId } as Message);
 }
 
 async function handleExport(macroId: string): Promise<void> {
+  console.log('[popup] handleExport:', macroId);
   try {
     const macro = await storageService.getMacro(macroId);
     if (!macro) {
@@ -229,8 +240,11 @@ async function handleExport(macroId: string): Promise<void> {
 }
 
 async function handleDelete(macroId: string): Promise<void> {
+  console.log('[popup] handleDelete:', macroId);
   pendingDeleteId = macroId;
-  const confirmed = await showConfirmDialog('Are you sure you want to delete this macro?');
+  const macro = allMacros.find(m => m.id === macroId);
+  const macroName = macro?.name ?? 'this macro';
+  const confirmed = await showConfirmDialog(`Delete automation "${macroName}"? This action is irreversible.`);
   if (confirmed && pendingDeleteId) {
     try {
       await macroManager.deleteMacro(pendingDeleteId);
@@ -276,6 +290,7 @@ async function handleImport(file: File): Promise<void> {
 
 // --- Event Delegation for Macro Cards ---
 macroListEl.addEventListener('click', (e) => {
+  console.log('[popup] macroList click event, target:', (e.target as HTMLElement).tagName, (e.target as HTMLElement).className);
   const target = e.target;
   if (!(target instanceof HTMLElement)) return;
   const button = target.closest<HTMLButtonElement>('button[data-action]');
@@ -288,6 +303,7 @@ macroListEl.addEventListener('click', (e) => {
   if (!macroId) return;
 
   const action = button.dataset.action;
+  console.log('[popup] Action button clicked:', action, 'macroId:', macroId);
   switch (action) {
     case 'execute':
       handleExecute(macroId);
@@ -390,6 +406,7 @@ chrome.runtime.onMessage.addListener((message: Message) => {
 
 // --- Initialization ---
 async function init(): Promise<void> {
+  console.log('[popup] init() called');
 
   // Inject Lucide icons into static HTML elements
   const headerIcon = document.getElementById('header-icon');
@@ -407,7 +424,9 @@ async function init(): Promise<void> {
   } catch {
     currentDomain = '';
   }
+  console.log('[popup] currentTabUrl:', currentTabUrl, 'currentDomain:', currentDomain);
   await loadMacros();
+  console.log('[popup] Macros loaded:', allMacros.length, 'total,', filteredMacros.length, 'filtered');
 }
 
 init();

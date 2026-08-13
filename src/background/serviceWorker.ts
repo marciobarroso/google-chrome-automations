@@ -8,6 +8,8 @@ import type { Message } from '../models/messages.js';
 import { getMacro, onSyncChanged } from '../services/storageService.js';
 import { matches } from '../utils/domainMatcher.js';
 
+console.log('[sw] Service worker loaded');
+
 /** Track the active tab ID for forwarding messages to the content script. */
 let activeTabId: number | null = null;
 
@@ -132,8 +134,10 @@ function handleMessage(
   sender: chrome.runtime.MessageSender,
   sendResponse: (response?: unknown) => void
 ): boolean | undefined {
+  console.log('[sw] handleMessage:', message.type);
   switch (message.type) {
     case 'EXECUTE_MACRO': {
+      console.log('[sw] EXECUTE_MACRO, macroId:', message.macroId);
       executeMacro(message.macroId).then((response) => {
         sendResponse(response);
       });
@@ -160,6 +164,7 @@ function handleMessage(
 
     case 'OPEN_EDITOR': {
       const macroId = message.macroId;
+      console.log('[sw] OPEN_EDITOR, macroId:', message.macroId, 'editorWindowId:', editorWindowId);
 
       // Build editor URL
       const editorUrl = macroId !== null
@@ -222,6 +227,7 @@ function handleMessage(
     }
 
     case 'MACRO_SAVED': {
+      console.log('[sw] MACRO_SAVED, macroId:', message.macroId);
       // Broadcast SYNC_CHANGED to popup
       const syncMsg: Message = { type: 'SYNC_CHANGED' };
       chrome.runtime.sendMessage(syncMsg).catch(() => {
